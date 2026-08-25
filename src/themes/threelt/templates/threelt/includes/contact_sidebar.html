@@ -1,0 +1,37 @@
+{% load i18n %}
+
+<aside class="threelt-contact-sidebar" aria-label="{% trans 'Journal contact information' %}">
+  <section class="threelt-contact-representatives">
+    <h2 class="threelt-eyebrow">{% trans "Journal Representatives" %}</h2>
+    {% if contacts %}
+      <div class="threelt-contact-representatives__list">
+        {% for contact in contacts %}
+          <article>
+            <h3>{{ contact.name }}</h3>
+            <p>{{ contact.role }}</p>
+            <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="threelt-contact-empty">{% trans "No journal representatives have been configured." %}</p>
+    {% endif %}
+    {% if journal_settings.general.contact_info %}
+      <div class="threelt-contact-information">{{ journal_settings.general.contact_info|safe }}</div>
+    {% endif %}
+  </section>
+
+  {% if not journal_settings.general.disable_journal_submission %}
+    <section class="threelt-submission-callout threelt-contact-submission">
+      <h2>{% trans "Make a Submission" %}</h2>
+      <p>{% trans "Authors must register and read the author guidelines before submitting." %}</p>
+      <a class="threelt-button threelt-button--primary" href="{% url 'submission_start' %}">{% trans "Make a Submission" %}</a>
+    </section>
+  {% endif %}
+
+  <nav class="threelt-contact-related" aria-label="{% trans 'Related journal pages' %}">
+    <h2 class="threelt-eyebrow threelt-desktop-only">{% trans "About the Journal" %}</h2>
+    <a class="threelt-action threelt-action--primary" href="{% url 'journal_submissions' %}">{% trans "About & Submission Guidelines" %}</a>
+    <a class="threelt-action threelt-action--secondary" href="{% url 'editorial_team' %}">{% trans "Editorial Board" %}</a>
+  </nav>
+</aside>

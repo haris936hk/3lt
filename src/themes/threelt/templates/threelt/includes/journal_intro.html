@@ -1,0 +1,23 @@
+{% load i18n %}
+
+<section class="threelt-journal-intro" aria-labelledby="threelt-journal-title">
+  <div class="threelt-journal-intro__inner">
+    <span class="threelt-journal-intro__publisher threelt-mobile-only">
+      {{ journal_settings.general.publisher_name|default:request.press.name }}
+    </span>
+    <h1 id="threelt-journal-title">{{ request.journal.name }}</h1>
+
+    <div class="threelt-journal-intro__metadata threelt-mobile-only">
+      {% if request.journal.issn %}<span>e-ISSN&nbsp;{{ request.journal.issn }}</span>{% endif %}
+    </div>
+
+    {% if journal_settings.general.journal_description %}
+      <div id="threelt-mission" class="threelt-journal-intro__copy" data-mission-copy>
+        {{ journal_settings.general.journal_description|safe }}
+      </div>
+      <button class="threelt-mission-toggle threelt-mobile-only" type="button" aria-controls="threelt-mission" aria-expanded="false" data-mission-toggle data-more-label="{% trans 'Read the full mission statement' %}" data-less-label="{% trans 'Show less' %}">
+        {% trans "Read the full mission statement" %}
+      </button>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,7 @@
+{% load i18n %}
+<aside class="threelt-page-sidebar threelt-desktop-only" aria-label="{% trans 'About the journal' %}">
+  <section class="threelt-sidebar-section"><h2 class="threelt-eyebrow">{% trans "About the Journal" %}</h2><ul class="threelt-sidebar-flat-links"><li><span class="threelt-sidebar-current" aria-current="page">{% trans "About & Guidelines" %}</span></li><li><a href="{% url 'editorial_team' %}">{% trans "Editorial Board" %}</a></li>{% for item in submission_items %}{% if item.title != 'sections' %}<li><a href="#about-item-{{ item.pk }}">{{ item.title|capfirst }}</a></li>{% endif %}{% endfor %}<li><a href="{% url 'contact' %}">{% trans "Contact the Editorial Office" %}</a></li></ul></section>
+  {% if not journal_settings.general.disable_journal_submission %}<section class="threelt-submission-callout"><h2>{% trans "Make a Submission" %}</h2><p>{% trans "Authors must register and read the author guidelines before submitting." %}</p><a class="threelt-button threelt-button--primary" href="{% url 'submission_start' %}">{% trans "Make a Submission" %}</a></section>{% endif %}
+  {% include "threelt/includes/about_details.html" %}
+  {% if journal_settings.general.switch_language %}<section class="threelt-sidebar-section threelt-language-switcher"><h2 class="threelt-eyebrow">{% trans "Language" %}</h2>{% include "threelt/includes/language_form.html" %}</section>{% endif %}
+</aside>

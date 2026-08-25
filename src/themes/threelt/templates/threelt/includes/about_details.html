@@ -1,0 +1,12 @@
+{% load i18n %}
+<section class="threelt-about-details"><h2 class="threelt-eyebrow">{% trans "At a Glance" %}</h2><dl>
+  <div><dt>{% trans "Frequency" %}</dt><dd>{% trans "Quarterly" %}</dd></div>
+  <div><dt>{% trans "Publication model" %}</dt><dd>{% trans "Continuous publication with quarterly issue assignment" %}</dd></div>
+  <div><dt>{% trans "Review model" %}</dt><dd>{% trans "Double-anonymous, normally one round" %}</dd></div>
+  <div><dt>{% trans "Review deadline" %}</dt><dd>{% trans "21 days" %}</dd></div>
+  <div><dt>{% trans "Charges" %}</dt><dd>{% trans "APC after acceptance; see publication-fee policy" %}</dd></div>
+  <div><dt>{% trans "Licence" %}</dt><dd>{% trans "CC BY 4.0" %}</dd></div>
+  {% if request.journal.issn %}<div><dt>{% trans "e-ISSN" %}</dt><dd>{{ request.journal.issn }}</dd></div>{% endif %}
+  {% with license=request.journal.submissionconfiguration.default_license %}{% if license %}<div><dt>{% trans "Publication" %}</dt><dd>{% trans "Open access" %}</dd></div>{% endif %}{% endwith %}
+</dl></section>
+<section class="threelt-about-office"><h2 class="threelt-eyebrow">{% trans "Editorial Office" %}</h2><div>{{ journal_settings.general.contact_content|safe }}</div></section>

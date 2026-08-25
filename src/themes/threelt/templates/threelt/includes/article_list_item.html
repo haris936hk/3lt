@@ -1,0 +1,30 @@
+{% load i18n %}
+
+<article{% if item_id %} id="article-{{ item_id }}"{% endif %} class="threelt-article-item{% if item_number %} threelt-article-item--numbered{% endif %}">
+  {% if item_number %}
+    <div class="threelt-article-item__badges">
+      <span class="threelt-article-item__number">{{ item_number }}.</span>
+    </div>
+  {% endif %}
+
+  <h3 class="threelt-article-item__title">
+    <a href="{% if article.is_remote %}{{ article.remote_url }}{% else %}{{ article.url }}{% endif %}">{{ article.title|safe }}</a>
+  </h3>
+  <p class="threelt-article-item__authors">{{ article.author_list }}</p>
+  {% if not hide_meta %}
+    <p class="threelt-article-item__meta">
+      {{ article.journal_title }}{% if article.date_published %}, {{ article.date_published|date:"Y" }}{% endif %}{% if article.issue %}, {{ article.issue.volume }}{% if article.issue.issue and article.issue.issue != "0" %}({{ article.issue.issue }}){% endif %}{% endif %}{% if article.page_range %}, {{ article.page_range }}{% endif %}{% if article.article_number %}, {% trans "Article" %} {{ article.article_number }}{% endif %}
+      {% if not hide_dates %}{% if journal_settings.article.display_date_submitted and article.date_submitted %}<span class="threelt-publication-dates"> &middot; {% trans "Received" %} {{ article.date_submitted|date:"d M Y" }}</span>{% endif %}{% if journal_settings.article.display_date_accepted and article.date_accepted %}<span class="threelt-publication-dates">; {% trans "Accepted" %} {{ article.date_accepted|date:"d M Y" }}</span>{% endif %}{% endif %}
+    </p>
+  {% endif %}
+
+  {% with doi_url=article.get_doi_url %}
+    {% if doi_url %}
+      <p class="threelt-article-item__doi">DOI: <a href="{{ doi_url }}">{{ doi_url }}</a></p>
+    {% endif %}
+  {% endwith %}
+
+  {% if article.pdfs %}
+    <a class="threelt-article-item__pdf-link" href="{{ article.pdf_url }}">{% trans "Article (PDF)" %}</a>
+  {% endif %}
+</article>

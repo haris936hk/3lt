@@ -1,0 +1,63 @@
+{% load i18n %}
+
+<div class="threelt-home-shell">
+  <div class="threelt-home-grid">
+    {% if issue %}
+      <main id="main-content" class="threelt-current-issue">
+        <header id="current-issue" class="threelt-issue-header">
+          <div class="threelt-issue-header__title-row">
+            <h2>{% trans "Current Issue" %}</h2>
+            <span>
+              {% if issue.volume %}{% trans "Vol." %} {{ issue.volume }}{% endif %}
+              {% if issue.issue and issue.issue != "0" %}, {% trans "No." %} {{ issue.issue }}{% endif %}
+              {% if issue.date %} ({{ issue.date|date:"Y" }}){% endif %}
+            </span>
+          </div>
+          <div class="threelt-issue-header__details">
+            <p>
+              {% if issue.date %}{% trans "Published" %} {{ issue.date|date:"j F Y" }}{% endif %}
+              {% if current_articles %}<span aria-hidden="true"> &middot; </span>{{ current_articles|length }} {% trans "articles" %}{% endif %}
+              {% with first_article=current_articles|first last_article=current_articles.last %}
+                {% if first_article.first_page and last_article.last_page %}<span aria-hidden="true"> &middot; </span>pp.&nbsp;{{ first_article.first_page }}&ndash;{{ last_article.last_page }}{% endif %}
+              {% endwith %}
+            </p>
+            <div class="threelt-action-group threelt-action-group--issue">
+              {% if issue.galley %}
+                <a class="threelt-action threelt-action--primary" href="{% url 'journal_issue_download_galley' issue.pk issue.galley.pk %}">{% trans "Full Issue (PDF)" %}</a>
+              {% endif %}
+              <a class="threelt-action threelt-action--secondary" href="{{ issue.url }}">{% trans "Table of Contents" %}</a>
+            </div>
+          </div>
+        </header>
+
+        <div class="threelt-article-list">
+          {% for article in current_articles %}
+            {% include "threelt/includes/article_list_item.html" with article=article hide_meta=True %}
+          {% empty %}
+            <p class="threelt-current-issue__empty">{% trans "Articles will appear here as they are published." %}</p>
+          {% endfor %}
+        </div>
+
+        <div class="threelt-archives-link">
+          <a class="threelt-button threelt-button--secondary" href="{% url 'journal_issues' %}">{% trans "View all issues in the Archives" %}</a>
+        </div>
+      </main>
+    {% else %}
+      <main id="main-content" class="threelt-empty-state threelt-empty-state--homepage">
+        <h1>{% trans "No current issue" %}</h1>
+        <p>{% trans "The current issue will appear here when it is published." %}</p>
+        <a class="threelt-button threelt-button--secondary" href="{% url 'journal_issues' %}">
+          {% trans "Browse the archives" %}
+        </a>
+      </main>
+    {% endif %}
+
+    {% include "threelt/includes/homepage_sidebar.html" %}
+  </div>
+</div>
+
+{% if popular_articles %}
+  <section class="threelt-most-read-mobile threelt-mobile-only" aria-labelledby="threelt-most-read-mobile-title">
+    {% include "threelt/includes/most_read.html" with heading_id="threelt-most-read-mobile-title" %}
+  </section>
+{% endif %}

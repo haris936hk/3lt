@@ -1,0 +1,6 @@
+{% extends "threelt/public_base.html" %}
+{% comment %}Original: themes/OLH/templates/journal/full-text-search.html. Shares the 3LT search UI while preserving full-text controls.{% endcomment %}
+{% load i18n %}{% load hooks %}
+{% block title %}{% trans "Search" %} | {{ request.journal.name }}{% endblock title %}
+{% block head %}{% hook 'filter_search' %}{% endblock head %}
+{% block public_body %}{% include "threelt/includes/search_content.html" %}{% endblock public_body %}

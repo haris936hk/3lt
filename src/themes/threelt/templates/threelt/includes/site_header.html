@@ -1,0 +1,114 @@
+{% load i18n %}
+
+<header class="threelt-masthead threelt-desktop-only" role="banner">
+  <div class="threelt-masthead__inner">
+    <div class="threelt-masthead__identity">
+      <span class="threelt-masthead__publisher">
+        {{ journal_settings.general.publisher_name|default:request.press.name }}
+      </span>
+      <span class="threelt-masthead__title">
+        {% if request.resolver_match.url_name == "website_index" %}
+          {{ request.journal.name }}
+        {% else %}
+          <a href="{% url 'website_index' %}">{{ request.journal.name }}</a>
+        {% endif %}
+      </span>
+    </div>
+    <div class="threelt-masthead__metadata">
+      {% if request.journal.issn %}<span>e-ISSN&nbsp;{{ request.journal.issn }}</span>{% endif %}
+      {% if request.journal.print_issn %}<span>p-ISSN&nbsp;{{ request.journal.print_issn }}</span>{% endif %}
+      {% if journal_settings.crossref.crossref_prefix %}<span>DOI prefix&nbsp;{{ journal_settings.crossref.crossref_prefix }}</span>{% endif %}
+      {% with license=request.journal.submissionconfiguration.default_license %}
+        {% if license %}
+          <a class="threelt-badge threelt-badge--dark" href="{{ license.url }}">
+            <span class="threelt-badge__dot" aria-hidden="true"></span>{% trans "Open Access" %}
+          </a>
+        {% endif %}
+      {% endwith %}
+    </div>
+  </div>
+</header>
+
+<nav class="threelt-primary-nav threelt-desktop-only" aria-label="{% trans 'Primary navigation' %}" data-print-omit>
+  <div class="threelt-primary-nav__inner">
+    <ul class="threelt-primary-nav__list">
+      <li><a{% if request.resolver_match.url_name == "website_index" %} class="is-current" aria-current="page"{% endif %} href="{% url 'website_index' %}#current-issue">{% trans "Current Issue" %}</a></li>
+      <li><a{% if request.resolver_match.url_name == "journal_issues" or request.resolver_match.url_name == "journal_issue" %} class="is-current" aria-current="page"{% endif %} href="{% url 'journal_issues' %}">{% trans "Archives" %}</a></li>
+      <li><a{% if request.resolver_match.url_name == "journal_submissions" or request.resolver_match.url_name == "editorial_team" or request.resolver_match.url_name == "editorial_team_group" or request.resolver_match.url_name == "contact" %} class="is-current" aria-current="page"{% endif %} href="{% url 'journal_submissions' %}">{% trans "About" %}</a></li>
+      <li><a{% if request.resolver_match.url_name == "search" %} class="is-current" aria-current="page"{% endif %} href="{% url 'search' %}">{% trans "Search" %}</a></li>
+    </ul>
+    <ul class="threelt-primary-nav__list">
+      {% if request.user.is_authenticated %}
+        <li><a href="{% url 'core_dashboard' %}">{% trans "Dashboard" %}</a></li>
+        <li><a href="{% url 'core_logout' %}">{% trans "Logout" %}</a></li>
+      {% else %}
+        <li><a href="{% url 'core_login' %}">{% trans "Login" %}</a></li>
+        <li><a href="{% url 'core_register' %}">{% trans "Register" %}</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+
+<header class="threelt-mobile-header threelt-mobile-only" role="banner">
+  <a class="threelt-mobile-header__brand" href="{% url 'website_index' %}">{{ request.journal.name }}</a>
+  <div class="threelt-mobile-header__actions" data-print-omit>
+    {% if request.resolver_match.url_name == "search" %}
+      <span class="threelt-icon-button threelt-icon-button--current" aria-current="page" aria-label="{% trans 'Search' %}"><span class="threelt-search-icon" aria-hidden="true"></span></span>
+    {% else %}
+      <a class="threelt-icon-button" href="{% url 'search' %}" aria-label="{% trans 'Search' %}"><span class="threelt-search-icon" aria-hidden="true"></span></a>
+    {% endif %}
+    <button class="threelt-icon-button threelt-menu-button" type="button" aria-label="{% trans 'Open menu' %}" aria-expanded="false" aria-controls="threelt-mobile-menu" data-menu-open>
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<nav id="threelt-mobile-menu" class="threelt-mobile-menu threelt-mobile-only" aria-label="{% trans 'Mobile navigation' %}" hidden data-mobile-menu data-print-omit>
+  <div class="threelt-mobile-menu__header">
+    <span>{% trans "Menu" %}</span>
+    <button class="threelt-icon-button threelt-menu-close" type="button" aria-label="{% trans 'Close menu' %}" data-menu-close>&times;</button>
+  </div>
+  <ul class="threelt-mobile-menu__primary">
+    <li><a{% if request.resolver_match.url_name == "website_index" %} class="is-current" aria-current="page"{% endif %} href="{% url 'website_index' %}#current-issue" data-menu-link>{% trans "Current Issue" %}</a></li>
+    <li><a{% if request.resolver_match.url_name == "journal_issues" or request.resolver_match.url_name == "journal_issue" %} class="is-current" aria-current="page"{% endif %} href="{% url 'journal_issues' %}" data-menu-link>{% trans "Archives" %}</a></li>
+    <li><a{% if request.resolver_match.url_name == "journal_submissions" or request.resolver_match.url_name == "editorial_team" or request.resolver_match.url_name == "editorial_team_group" or request.resolver_match.url_name == "contact" %} class="is-current" aria-current="page"{% endif %} href="{% url 'journal_submissions' %}" data-menu-link>{% trans "About" %}</a></li>
+    <li><a{% if request.resolver_match.url_name == "search" %} class="is-current" aria-current="page"{% endif %} href="{% url 'search' %}" data-menu-link>{% trans "Search" %}</a></li>
+    {% if request.user.is_authenticated %}
+      <li><a href="{% url 'core_dashboard' %}" data-menu-link>{% trans "Dashboard" %}</a></li>
+      <li><a href="{% url 'core_logout' %}" data-menu-link>{% trans "Logout" %}</a></li>
+    {% else %}
+      <li><a href="{% url 'core_login' %}" data-menu-link>{% trans "Login" %}</a></li>
+      <li><a href="{% url 'core_register' %}" data-menu-link>{% trans "Register" %}</a></li>
+    {% endif %}
+  </ul>
+
+  {% if not journal_settings.general.disable_journal_submission %}
+    <div class="threelt-mobile-menu__submission">
+      <a class="threelt-button threelt-button--primary" href="{% url 'submission_start' %}">{% trans "Make a Submission" %}</a>
+      <p>{% trans "Authors should read the guidelines before submitting." %}</p>
+    </div>
+  {% endif %}
+
+  <div class="threelt-mobile-menu__group">
+    <h2>{% trans "For Authors" %}</h2>
+    <ul>
+      <li><a href="{% url 'journal_submissions' %}" data-menu-link>{% trans "Author Guidelines" %}</a></li>
+      <li><a href="{% url 'journal_submissions' %}" data-menu-link>{% trans "Submission Checklist" %}</a></li>
+      <li><a href="{% url 'journal_submissions' %}" data-menu-link>{% trans "Copyright & Licensing" %}</a></li>
+    </ul>
+  </div>
+  <div class="threelt-mobile-menu__group">
+    <h2>{% trans "For Readers" %}</h2>
+    <ul>
+      <li><a href="{% url 'journal_issues' %}" data-menu-link>{% trans "Browse all issues" %}</a></li>
+      <li><a href="{% url 'editorial_team' %}" data-menu-link>{% trans "Editorial Board" %}</a></li>
+      <li><a href="{% url 'contact' %}" data-menu-link>{% trans "Contact" %}</a></li>
+    </ul>
+  </div>
+  {% if journal_settings.general.switch_language %}
+    <div class="threelt-mobile-menu__group threelt-language-switcher">
+      <h2>{% trans "Language" %}</h2>
+      {% include "threelt/includes/language_form.html" %}
+    </div>
+  {% endif %}
+</nav>

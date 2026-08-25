@@ -1,0 +1,6 @@
+{% extends "threelt/public_base.html" %}
+{% comment %}Original: themes/OLH/templates/journal/search.html. 3LT public search presentation; Janeway search behavior is unchanged.{% endcomment %}
+{% load i18n %}{% load hooks %}
+{% block title %}{% trans "Search" %} | {{ request.journal.name }}{% endblock title %}
+{% block head %}{% hook 'filter_search' %}{% endblock head %}
+{% block public_body %}{% include "threelt/includes/search_content.html" %}{% endblock public_body %}

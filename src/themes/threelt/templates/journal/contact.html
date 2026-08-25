@@ -1,0 +1,69 @@
+{# Upstream: themes/OLH/templates/journal/contact.html. Overridden for the approved 3LT public contact design. #}
+{% extends "threelt/public_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Contact the Editorial Office" %} | {{ request.journal.name }}{% endblock title %}
+
+{% block public_body %}
+  <div id="main-content" class="threelt-contact-page">
+    <div class="threelt-content-grid threelt-contact-layout">
+      <main class="threelt-contact-main">
+        <nav class="threelt-breadcrumb threelt-desktop-only" aria-label="{% trans 'Breadcrumb' %}" data-print-omit>
+          <a href="{% url 'website_index' %}">{% trans "Home" %}</a><span aria-hidden="true">/</span><span>{% trans "Contact" %}</span>
+        </nav>
+
+        <header class="threelt-contact-heading">
+          <nav class="threelt-breadcrumb threelt-mobile-only" aria-label="{% trans 'Breadcrumb' %}" data-print-omit>
+            <a href="{% url 'website_index' %}">{% trans "Home" %}</a><span aria-hidden="true">/</span><span>{% trans "Contact" %}</span>
+          </nav>
+          <h1>{% trans "Contact the Editorial Office" %}</h1>
+        </header>
+
+        <section class="threelt-contact-form-section" aria-labelledby="threelt-contact-form-title">
+          <h2 id="threelt-contact-form-title" class="threelt-visually-hidden">{% trans "Send a message" %}</h2>
+          <form class="threelt-contact-form" method="post" data-contact-form>
+            {% csrf_token %}
+
+            {% if contact_form.errors %}
+              <div class="threelt-contact-errors" role="alert">
+                <p>{% trans "Please check the highlighted fields and try again." %}</p>
+                {% for error in contact_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                {% for field in contact_form %}{% for error in field.errors %}<p><strong>{{ field.label }}:</strong> {{ error }}</p>{% endfor %}{% endfor %}
+              </div>
+            {% endif %}
+
+            {% if contacts %}
+              <label class="threelt-contact-field" for="{{ contact_form.recipient.id_for_label }}">
+                <span>{{ contact_form.recipient.label }}</span>
+                {{ contact_form.recipient }}
+              </label>
+            {% else %}
+              <p class="threelt-contact-unavailable" role="status">{% trans "The contact form will be available once a journal representative has been configured." %}</p>
+            {% endif %}
+            <label class="threelt-contact-field" for="{{ contact_form.sender.id_for_label }}">
+              <span>{{ contact_form.sender.label }}{% if contact_form.sender.field.required %}<b aria-hidden="true">*</b>{% endif %}</span>
+              {{ contact_form.sender }}
+            </label>
+            <label class="threelt-contact-field" for="{{ contact_form.subject.id_for_label }}">
+              <span>{{ contact_form.subject.label }}{% if contact_form.subject.field.required %}<b aria-hidden="true">*</b>{% endif %}</span>
+              {{ contact_form.subject }}
+            </label>
+            <label class="threelt-contact-field" for="{{ contact_form.body.id_for_label }}">
+              <span>{{ contact_form.body.label }}{% if contact_form.body.field.required %}<b aria-hidden="true">*</b>{% endif %}</span>
+              {{ contact_form.body }}
+            </label>
+
+            <div class="threelt-contact-captcha">
+              <span class="threelt-contact-captcha__label">{% trans "Answer this question:" %}<b aria-hidden="true">*</b></span>
+              {{ contact_form.captcha }}
+            </div>
+
+            <button class="threelt-contact-submit" type="submit"{% if not contacts %} disabled aria-disabled="true"{% endif %}>{% trans "Send Message" %}</button>
+          </form>
+        </section>
+      </main>
+
+      {% include "threelt/includes/contact_sidebar.html" %}
+    </div>
+  </div>
+{% endblock public_body %}

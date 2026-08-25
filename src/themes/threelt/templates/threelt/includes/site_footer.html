@@ -1,0 +1,61 @@
+{% load i18n %}
+
+<footer class="threelt-footer">
+  <div class="threelt-footer__grid">
+    <section class="threelt-footer__brand">
+      <h2>{{ request.journal.name }}</h2>
+      <p>
+        {% blocktrans with publisher=journal_settings.general.publisher_name|default:request.press.name %}Published by {{ publisher }}.{% endblocktrans %}
+      </p>
+      <p class="threelt-footer__metadata">
+        {% if request.journal.issn %}e-ISSN&nbsp;{{ request.journal.issn }}<br>{% endif %}
+        {% if request.journal.print_issn %}p-ISSN&nbsp;{{ request.journal.print_issn }}{% endif %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="threelt-footer__eyebrow">{% trans "Indexing & Abstracting" %}</h2>
+      {% if request.journal.press.journal_footer_text %}
+        <div class="threelt-footer__rich-text">{{ request.journal.press.journal_footer_text|safe }}</div>
+      {% else %}
+        <p>{% trans "Indexing information will appear here once affiliations are confirmed." %}</p>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2 class="threelt-footer__eyebrow">{% trans "Licensing" %}</h2>
+      <ul class="threelt-footer__licenses">
+        {% with license=request.journal.submissionconfiguration.default_license %}
+          {% if license %}
+            <li><a class="threelt-footer__license-badge" href="{{ license.url }}">{{ license.short_name }}</a></li>
+          {% else %}
+            <li>{% trans "No default journal licence has been selected." %}</li>
+          {% endif %}
+        {% endwith %}
+        {% if journal_settings.general.copyright_notice %}
+          <li>{{ journal_settings.general.copyright_notice|safe }}</li>
+        {% endif %}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="threelt-footer__eyebrow">{% trans "Journal Policies" %}</h2>
+      <ul class="threelt-footer__links">
+        <li><a href="{% url 'editorial_team' %}">{% trans "Editorial Board" %}</a></li>
+        <li><a href="{% url 'journal_submissions' %}">{% trans "About & Submission Guidelines" %}</a></li>
+        <li><a href="{% url 'contact' %}">{% trans "Contact the Editorial Office" %}</a></li>
+        {% if journal_settings.general.google_analytics_code %}<li><button class="threelt-footer__privacy-button" type="button" data-analytics-manage>{% trans "Analytics preferences" %}</button></li>{% endif %}
+        {% for item in navigation_items %}
+          {% if item.for_footer and item.url %}
+            <li><a href="{{ item.url }}"{% if item.is_external %} target="_blank" rel="noopener"{% endif %}>{{ item.link_name }}</a></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="threelt-footer__bottom">
+    <span>&copy; {% now "Y" %} {{ journal_settings.general.publisher_name|default:request.press.name }}</span>
+    <span>{% blocktrans with janeway_version=version %}Platform and workflow by Janeway {{ janeway_version }}{% endblocktrans %}</span>
+  </div>
+</footer>

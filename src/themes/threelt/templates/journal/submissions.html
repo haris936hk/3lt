@@ -1,0 +1,65 @@
+{% extends "threelt/public_base.html" %}
+{% comment %}
+  Original Janeway template: themes/OLH/templates/journal/submissions.html
+  Override reason: implement the approved 3LT About and Submission Guidelines
+  page while retaining manager-controlled SubmissionItem content.
+{% endcomment %}
+{% load i18n %}
+
+{% block title %}{% trans "About the Journal & Submission Guidelines" %} | {{ request.journal.name }}{% endblock title %}
+
+{% block public_body %}
+  <div class="threelt-content-shell">
+    <div class="threelt-content-grid threelt-about-layout">
+      <main id="main-content" class="threelt-about-main">
+        <header class="threelt-about-header">
+          <nav class="threelt-breadcrumb" aria-label="{% trans 'Breadcrumb' %}" data-print-omit><a href="{% url 'website_index' %}">{% trans "Home" %}</a><span aria-hidden="true">&nbsp;/&nbsp;</span><span aria-current="page">{% trans "About the Journal" %}</span></nav>
+          <h1>{% trans "About the Journal & Submission Guidelines" %}</h1>
+          <div class="threelt-about-lead"><p>{% trans "Published continuously and assigned to quarterly issues. Double-anonymous peer review, normally completed in one round. Open access under the journal’s approved licence. Consenting reviewer names are credited when the article is published." %}</p></div>
+        </header>
+
+        {% if not journal_settings.general.disable_journal_submission %}
+          <section class="threelt-about-mobile-submission threelt-mobile-only"><h2>{% trans "Make a Submission" %}</h2><p>{% trans "Authors must register and read the author guidelines before submitting." %}</p><a class="threelt-button threelt-button--primary" href="{% url 'submission_start' %}">{% trans "Make a Submission" %}</a></section>
+        {% elif journal_settings.general.disable_journal_submission_message %}
+          <div class="threelt-about-submission-notice">{{ journal_settings.general.disable_journal_submission_message|safe }}</div>
+        {% endif %}
+
+        {% if submission_items %}
+          <nav class="threelt-about-toc threelt-issue-jump" aria-labelledby="threelt-about-toc-title" data-issue-jump data-print-omit>
+            <button class="threelt-issue-jump__toggle threelt-mobile-only" type="button" aria-expanded="false" aria-controls="threelt-about-toc-list" data-issue-jump-toggle><span>{% trans "On this page" %}</span><span aria-hidden="true" data-issue-jump-indicator>+</span></button>
+            <div id="threelt-about-toc-list" class="threelt-issue-jump__panel" data-issue-jump-panel>
+              <h2 id="threelt-about-toc-title" class="threelt-desktop-only">{% trans "On this page" %}</h2>
+              <ol>
+                <li><span aria-hidden="true"></span><a href="#focus-and-scope" data-issue-jump-link>{% trans "Focus & Scope" %}</a></li>
+                <li><span aria-hidden="true"></span><a href="#peer-review-process" data-issue-jump-link>{% trans "Peer Review Process" %}</a></li>
+                <li><span aria-hidden="true"></span><a href="#author-guidelines" data-issue-jump-link>{% trans "Author Guidelines" %}</a></li>
+                <li><span aria-hidden="true"></span><a href="#publication-fees" data-issue-jump-link>{% trans "Publication Fees & Waiver" %}</a></li>
+                <li><span aria-hidden="true"></span><a href="#publication-cycle" data-issue-jump-link>{% trans "Publication Cycle" %}</a></li>
+                <li><span aria-hidden="true"></span><a href="#open-access-licensing" data-issue-jump-link>{% trans "Open Access & Licensing" %}</a></li>
+                <li><span aria-hidden="true"></span><a href="#copyright" data-issue-jump-link>{% trans "Copyright" %}</a></li>
+              </ol>
+            </div>
+          </nav>
+
+          <div class="threelt-about-sections">
+            {% for item in submission_items %}{% if item.title == 'Focus and Scope' %}{% include "threelt/includes/about_item_section.html" with section_id="focus-and-scope" section_title="Focus & Scope" %}{% endif %}{% endfor %}
+            {% for item in submission_items %}{% if item.title == 'Peer Review' %}{% include "threelt/includes/about_item_section.html" with section_id="peer-review-process" section_title="Peer Review Process" %}{% endif %}{% endfor %}
+            {% for item in submission_items %}{% if item.title == 'Submission Checklist' %}{% include "threelt/includes/about_item_section.html" with section_id="author-guidelines" section_title="Author Guidelines" %}{% endif %}{% endfor %}
+            {% for item in submission_items %}{% if item.title == 'Publication Fees' %}{% include "threelt/includes/about_item_section.html" with section_id="publication-fees" section_title="Publication Fees & Waiver" %}{% endif %}{% endfor %}
+            {% for item in submission_items %}{% if item.title == 'Publication Cycle' %}{% include "threelt/includes/about_item_section.html" with section_id="publication-cycle" section_title="Publication Cycle" %}{% endif %}{% endfor %}
+            {% for item in submission_items %}{% if item.title == 'licences' %}{% include "threelt/includes/about_item_section.html" with section_id="open-access-licensing" section_title="Open Access & Licensing" show_licenses=True %}{% endif %}{% endfor %}
+            {% for item in submission_items %}{% if item.title == 'Copyright Notice' %}{% include "threelt/includes/about_item_section.html" with section_id="copyright" section_title="Copyright" %}{% endif %}{% endfor %}
+          </div>
+        {% else %}
+          <section class="threelt-about-empty"><h2>{% trans "About information is being updated" %}</h2></section>
+        {% endif %}
+
+        <div class="threelt-about-mobile-details threelt-mobile-only">
+          {% include "threelt/includes/about_details.html" %}
+          <div class="threelt-about-mobile-links"><a class="threelt-action threelt-action--primary" href="{% url 'editorial_team' %}">{% trans "Editorial Board" %}</a><a class="threelt-action threelt-action--secondary" href="{% url 'contact' %}">{% trans "Contact the Editorial Office" %}</a></div>
+        </div>
+      </main>
+      {% include "threelt/includes/about_sidebar.html" %}
+    </div>
+  </div>
+{% endblock public_body %}

@@ -1,0 +1,142 @@
+{% extends "threelt/public_base.html" %}
+{% load i18n hooks %}
+
+{#
+  Original Janeway template: themes/OLH/templates/journal/article.html
+  Overridden to implement the approved 3LT desktop/mobile article handoff while
+  retaining Janeway's article metadata, downloads, metrics, and public hooks.
+#}
+
+{% block title %}{{ article.title|striptags }} | {{ request.journal.name|striptags }}{% endblock title %}
+
+{% block head %}
+  {% include "elements/article_meta_tags.html" %}
+{% endblock head %}
+
+{% block public_body %}
+<div class="threelt-content-shell threelt-article-page">
+  <div class="threelt-content-grid">
+    <main id="main-content" class="threelt-article-main">
+      <nav class="threelt-breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'website_index' %}">{% trans "Home" %}</a><span aria-hidden="true">/</span>
+        {% if article.issue %}<a href="{% url 'journal_issue' article.issue.pk %}">Vol. {{ article.issue.volume }}, No. {{ article.issue.issue }} ({{ article.issue.date|date:"Y" }})</a><span aria-hidden="true">/</span>{% endif %}
+        <span aria-current="page">{% trans "Article" %}</span>
+      </nav>
+
+      <header class="threelt-article-header">
+        {% if article.page_range %}<p class="threelt-article-pages">{% blocktrans with pages=article.page_range %}pp. {{ pages }}{% endblocktrans %}</p>{% endif %}
+        <div class="threelt-article-badges">
+          {% if article.license %}<span class="threelt-status-badge"><span aria-hidden="true"></span>{% trans "Open Access" %}</span>{% endif %}
+          {% if article.peer_reviewed %}<span class="threelt-status-badge"><span aria-hidden="true"></span>{% trans "Peer Reviewed" %}</span>{% endif %}
+        </div>
+        <h1>{{ article.title|safe }}</h1>
+
+        {% if article.frozen_authors.count %}
+          <div class="threelt-article-authors">
+            <h2>{% if article.frozen_authors.count == 1 %}{% trans "Author" %}{% else %}{% trans "Authors" %}{% endif %}</h2>
+            <ul>
+              {% for author in article.frozen_authors.all %}
+                <li itemscope itemtype="https://schema.org/Person">
+                  {% if author.author.enable_public_profile %}<a class="threelt-author-name" itemprop="url" href="{% url 'core_public_profile' author.author.uuid %}"><span itemprop="name">{{ author.full_name }}</span></a>{% else %}<span class="threelt-author-name" itemprop="name">{{ author.full_name }}</span>{% endif %}
+                  {% if author.orcid %}<a class="threelt-orcid" href="https://orcid.org/{{ author.orcid }}" aria-label="{% blocktrans with name=author.full_name %}ORCID iD for {{ name }}{% endblocktrans %}" title="{% trans 'ORCID iD' %}"><svg viewBox="0 0 256 256" role="img" aria-hidden="true"><circle cx="128" cy="128" r="128" fill="#A6CE39"/><rect x="70" y="98" width="16" height="94" fill="#fff"/><circle cx="78" cy="76" r="11" fill="#fff"/><path d="M112 98h44c30 0 48 20 48 47s-19 47-48 47h-44V98zm16 15v64h26c22 0 34-14 34-32s-12-32-34-32h-26z" fill="#fff"/></svg></a>{% endif %}
+                  {% if author.display_email and not journal_settings.article.hide_author_email_links %}<sup aria-hidden="true">*</sup><span class="threelt-corresponding-label">{% trans "Corresponding Author" %}</span>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+            <div class="threelt-author-affiliations">
+              {% for author in article.frozen_authors.all %}{% if author.institution and author.institution != " " %}<span>{{ author.institution }}{% if not forloop.last %}; {% endif %}</span>{% endif %}{% endfor %}
+            </div>
+            {% for author in article.frozen_authors.all %}{% if author.display_email and not journal_settings.article.hide_author_email_links %}<p class="threelt-correspondence"><sup aria-hidden="true">*</sup> {% trans "Correspondence" %}: <a href="mailto:{{ author.email }}">{{ author.email }}</a></p>{% endif %}{% endfor %}
+          </div>
+        {% endif %}
+      </header>
+
+      {% if article.public_reviews.count > 0 %}
+        <section class="threelt-review-credit" aria-labelledby="review-credit-heading">
+          <h2 id="review-credit-heading">{% trans "Reviewed by" %}</h2>
+          <ul>{% for review in article.public_reviews %}<li><span>{{ review.reviewer.full_name }}</span>{% if review.reviewer.institution %}<small>{{ review.reviewer.institution }}</small>{% endif %}</li>{% endfor %}</ul>
+          <p>{% trans "Reviewer names are published only with reviewer consent and journal approval." %}</p>
+        </section>
+      {% endif %}
+
+      {% if article.abstract %}
+        <section class="threelt-article-section threelt-article-abstract" aria-labelledby="abstract-heading">
+          <h2 id="abstract-heading">{% trans "Abstract" %}</h2>
+          <div class="threelt-prose">{{ article.abstract|safe }}</div>
+        </section>
+      {% endif %}
+
+      {% if article.keywords.count > 0 %}
+        <section class="threelt-article-keywords" aria-labelledby="keywords-heading">
+          <h2 id="keywords-heading">{% trans "Keywords" %}</h2>
+          <ul>{% for keyword in article.keywords.all %}<li>{% if journal_settings.general.keyword_list_page %}<a href="{% url 'keyword' keyword.pk %}">{{ keyword.word }}</a>{% else %}<span>{{ keyword.word }}</span>{% endif %}</li>{% endfor %}</ul>
+        </section>
+      {% endif %}
+
+      <section class="threelt-article-actions" data-print-omit>
+        {% with article.get_doi_url as doi_url %}{% if doi_url %}<p>DOI: <a href="{{ doi_url }}">{{ doi_url }}</a></p>{% endif %}{% endwith %}
+        <div>
+          {% for galley in galleys %}{% if galley.file.mime_type == 'application/pdf' %}<a class="threelt-action threelt-action--primary" href="{% url 'article_download_galley' article.id galley.id %}">{% trans "Article (PDF)" %}</a>{% endif %}{% endfor %}
+          {% if not journal_settings.article.suppress_how_to_cite %}<a class="threelt-action threelt-action--secondary" href="#cite">{% trans "Cite" %}</a>{% endif %}
+        </div>
+      </section>
+
+      {% if not journal_settings.article.suppress_how_to_cite %}
+        <section id="cite" class="threelt-citation-box" aria-labelledby="cite-heading">
+          <h2 id="cite-heading">{% trans "How to cite" %}</h2>
+          <div class="threelt-citation-text">{{ article.how_to_cite|safe }}</div>
+          <div class="threelt-citation-exports" data-print-omit>
+            <a href="{% url 'serve_article_ris' 'id' article.pk %}">{% trans "Download .ris" %}</a>
+            <a href="{% url 'serve_article_bib' 'id' article.pk %}">{% trans "Download .bib" %}</a>
+          </div>
+        </section>
+      {% endif %}
+
+      {% if galleys %}
+        <section class="threelt-full-text" aria-labelledby="full-text-heading">
+          <div><h2 id="full-text-heading">{% trans "Full text" %}</h2>{% if article.date_published %}<p>{% trans "Published" %} {{ article.date_published|date:"d F Y" }}</p>{% endif %}</div>
+          <div class="threelt-full-text__downloads" data-print-omit>
+            {% for galley in galleys %}<a class="threelt-button threelt-button--primary" href="{% url 'article_download_galley' article.id galley.id %}">{% blocktrans with label=galley.label %}Download {{ label }}{% endblocktrans %}</a>{% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {% if article.supplementary_files.all %}
+        <section class="threelt-article-secondary"><h2>{% trans "Supplementary Files" %}</h2><ul>{% for file in article.supplementary_files.all %}<li><a href="{% url 'article_download_supp_file' article.pk file.pk %}">{{ file.label }}</a></li>{% endfor %}</ul></section>
+      {% endif %}
+      {% if article.competing_interests %}<section class="threelt-article-secondary"><h2>{% trans "Competing Interests" %}</h2><div>{{ article.competing_interests|safe }}</div></section>{% endif %}
+      {% if article.rights %}<section class="threelt-article-secondary"><h2>{% trans "Rights" %}</h2><div>{{ article.rights|safe }}</div></section>{% endif %}
+      {% if article.publisher_notes.all %}<section class="threelt-article-secondary"><h2>{% trans "Publisher Notes" %}</h2><ul>{% for note in article.publisher_notes.all %}<li>{{ note.text|safe }}</li>{% endfor %}</ul></section>{% endif %}
+
+      {% if article_content %}<article class="threelt-article-body" itemprop="articleBody">{{ article_content|safe }}<div id="article_footer_block">{% hook 'article_footer_block' %}</div></article>{% endif %}
+
+      {% if article.license or article.date_submitted or article.date_accepted %}
+        <section class="threelt-article-license">
+          {% if article.license %}<a class="threelt-license-mark" rel="license" href="{{ article.license.url }}">{{ article.license.short_name|default:article.license.name }}</a>{% endif %}
+          <div>{% if article.license %}<p>{% blocktrans with license_name=article.license.name %}This article is distributed under the terms of the {{ license_name }} licence.{% endblocktrans %}</p>{% endif %}<p>{{ request.journal.name }}{% if request.journal.issn %} &middot; e-ISSN {{ request.journal.issn }}{% endif %}{% if request.journal.print_issn %} &middot; p-ISSN {{ request.journal.print_issn }}{% endif %}{% if journal_settings.article.display_date_submitted and article.date_submitted %} &middot; {% trans "Received" %} {{ article.date_submitted|date:"d F Y" }}{% endif %}{% if journal_settings.article.display_date_accepted and article.date_accepted %}; {% trans "Accepted" %} {{ article.date_accepted|date:"d F Y" }}{% endif %}.</p></div>
+        </section>
+      {% endif %}
+
+      {% if article.issue %}<div class="threelt-article-back threelt-mobile-only" data-print-omit><a href="{% url 'journal_issue' article.issue.pk %}">&larr; {{ article.issue.display_title }} {% trans "contents" %}</a></div>{% endif %}
+    </main>
+
+    <aside class="threelt-page-sidebar threelt-article-sidebar threelt-desktop-only">
+      <section class="threelt-article-details">
+        <h2 class="threelt-eyebrow">{% trans "Article Details" %}</h2>
+        <dl>
+          {% if article.issue %}<div><dt>{% trans "Issue" %}</dt><dd><a href="{% url 'journal_issue' article.issue.pk %}">Vol. {{ article.issue.volume }}, No. {{ article.issue.issue }} ({{ article.issue.date|date:"Y" }})</a></dd></div>{% endif %}
+          {% if article.page_range %}<div><dt>{% trans "Pages" %}</dt><dd>{{ article.page_range }}</dd></div>{% endif %}
+          {% if article.article_number %}<div><dt>{% trans "Article number" %}</dt><dd>{{ article.article_number|stringformat:"04d" }}</dd></div>{% endif %}
+          {% if article.language %}<div><dt>{% trans "Language" %}</dt><dd>{{ article.get_language_display }}</dd></div>{% endif %}
+        </dl>
+      </section>
+      {% if not request.journal.disable_metrics_display %}<section class="threelt-article-usage"><h2 class="threelt-eyebrow">{% trans "Usage" %}</h2><dl><div><dt>{% trans "Abstract views" %}</dt><dd>{{ article.metrics.views }}</dd></div><div><dt>{% trans "PDF downloads" %}</dt><dd>{{ article.metrics.downloads }}</dd></div>{% if article.citation_count and not journal_settings.article.suppress_citations_metric %}<div><dt>{% trans "Crossref citations" %}</dt><dd>{{ article.citation_count }}</dd></div>{% endif %}</dl></section>{% endif %}
+      {% if not journal_settings.general.disable_journal_submission %}<section class="threelt-submission-callout"><h2>{% trans "Make a Submission" %}</h2><p>{% trans "Authors must register and read the author guidelines before submitting." %}</p><a class="threelt-button threelt-button--primary" href="{% url 'submission_start' %}">{% trans "Make a Submission" %}</a></section>{% endif %}
+      <section class="threelt-sidebar-section"><h2 class="threelt-eyebrow">{% trans "Information" %}</h2><div class="threelt-sidebar-links"><h3>{% trans "For Authors" %}</h3><ul><li><a href="{% url 'journal_submissions' %}">{% trans "Author Guidelines" %}</a></li><li><a href="{% url 'journal_submissions' %}">{% trans "Copyright & Licensing" %}</a></li></ul><h3>{% trans "For Readers" %}</h3><ul><li><a href="{% url 'journal_submissions' %}">{% trans "Peer Review Process" %}</a></li><li><a href="{% url 'journal_submissions' %}">{% trans "Archiving & Preservation" %}</a></li></ul></div></section>
+      {% if journal_settings.general.switch_language %}<section class="threelt-sidebar-section threelt-language-switcher"><h2 class="threelt-eyebrow">{% trans "Language" %}</h2>{% include "threelt/includes/language_form.html" %}</section>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock public_body %}
+
+{% block js %}{% hook 'article_js_block' %}{% endblock js %}

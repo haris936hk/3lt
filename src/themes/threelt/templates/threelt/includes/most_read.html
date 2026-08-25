@@ -1,0 +1,15 @@
+{% load i18n %}
+
+<h2 id="{{ heading_id }}" class="threelt-eyebrow">{% trans "Most Read" %}</h2>
+<ol class="threelt-most-read__list">
+  {% for article in popular_articles %}
+    <li>
+      <span class="threelt-most-read__rank">{{ forloop.counter|stringformat:"02d" }}</span>
+      <span class="threelt-most-read__content">
+        <a href="{% if article.is_remote %}{{ article.remote_url }}{% else %}{{ article.url }}{% endif %}">{{ article.title|safe }}</a>
+        <span>{{ article.author_list }}{% if article.date_published %}, {{ article.date_published|date:"Y" }}{% endif %}</span>
+      </span>
+    </li>
+  {% endfor %}
+</ol>
+<p class="threelt-most-read__note">{% trans "Ordered using the article usage recorded by Janeway for the configured reporting period." %}</p>

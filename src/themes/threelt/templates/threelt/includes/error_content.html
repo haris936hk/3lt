@@ -1,0 +1,33 @@
+{% load i18n %}
+<main id="main-content" class="threelt-error-main">
+  <div class="threelt-error-content">
+    <nav class="threelt-breadcrumb threelt-error-breadcrumb" aria-label="{% trans 'Breadcrumb' %}" data-print-omit>
+      <a href="{% url 'website_index' %}">{% trans "Home" %}</a><span aria-hidden="true">/</span><span aria-current="page">{% trans "Error" %}</span>
+    </nav>
+
+    <p class="threelt-error-code">{{ error_code }}</p>
+    <h1>{{ error_heading }}</h1>
+    <p class="threelt-error-description">{{ error_description }}</p>
+
+    {% if error_code == "404" %}
+      <form class="threelt-error-search" method="get" action="{% url 'search' %}" role="search" data-print-omit>
+        <label class="threelt-visually-hidden" for="threelt-error-search-query">{% trans "Search articles, authors, and keywords" %}</label>
+        <input id="threelt-error-search-query" name="article_search" type="search" minlength="3" maxlength="100" placeholder="{% trans 'Search articles, authors, keywords…' %}">
+        <button type="submit">{% trans "Search" %}</button>
+      </form>
+    {% endif %}
+
+    <div class="threelt-error-actions" data-print-omit>
+      {% if error_code == "404" %}
+        <a class="threelt-button threelt-button--primary" href="{% url 'search' %}">{% trans "Search 3LT" %}</a>
+      {% elif error_code == "403" %}
+        {% if request.user.is_authenticated %}<a class="threelt-button threelt-button--primary" href="{% url 'core_dashboard' %}">{% trans "Go to dashboard" %}</a>{% else %}<a class="threelt-button threelt-button--primary" href="{% url 'core_login' %}?next={{ request.path|urlencode }}">{% trans "Log in" %}</a>{% endif %}
+      {% endif %}
+      <a class="threelt-button threelt-button--secondary" href="{% url 'website_index' %}">{% trans "Return to homepage" %}</a>
+    </div>
+
+    <p class="threelt-error-text-link" data-print-omit>
+      {% if error_code == "404" %}<a href="{% url 'journal_issues' %}">{% trans "Browse the archive" %}</a>{% else %}<a href="{% url 'contact' %}">{% trans "Contact the editorial office" %}</a>{% endif %}
+    </p>
+  </div>
+</main>

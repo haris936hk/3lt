@@ -1,0 +1,50 @@
+{% load static %}
+{% load i18n %}
+{% load hooks %}
+
+<!doctype html>
+<html class="no-js" lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ request.journal.name }}{% endblock title %}</title>
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="{% url 'website_sitemap' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&amp;display=swap" rel="stylesheet">
+  <link href="{% static 'threelt/css/theme.css' %}" rel="stylesheet">
+  <link href="{% journal_url 'rss_articles' %}" type="application/atom+xml" rel="alternate" title="{% trans 'Article feed' %}">
+  <link href="{% journal_url 'rss_news' %}" type="application/atom+xml" rel="alternate" title="{% trans 'News feed' %}">
+  {% if request.journal.favicon %}
+    <link rel="icon" href="{{ request.journal.favicon.url }}" type="image/vnd.microsoft.icon">
+  {% elif request.press.favicon %}
+    <link rel="icon" href="{{ request.press.favicon.url }}" type="image/vnd.microsoft.icon">
+  {% endif %}
+  {% block head %}{% endblock head %}
+  {% hook 'base_head_css' %}
+</head>
+<body class="threelt-theme">
+  {% include "common/elements/skip_to_main_content.html" %}
+  <div class="threelt-page">
+    {% block public_header %}{% include "threelt/includes/site_header.html" %}{% endblock public_header %}
+
+    {% block page_messages %}
+      {% if messages %}
+        <div class="threelt-messages" aria-live="polite">
+          {% for message in messages %}
+            <p class="threelt-message threelt-message--{{ message.tags|default:'info' }}">{{ message|linebreaksbr }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endblock page_messages %}
+
+    {% block public_body %}{% endblock public_body %}
+    {% block public_footer %}{% include "threelt/includes/site_footer.html" %}{% endblock public_footer %}
+  </div>
+
+  <script src="{% static 'threelt/js/theme.js' %}" defer></script>
+  {% include "threelt/includes/analytics_consent.html" %}
+  {% block js %}{% endblock js %}
+</body>
+</html>

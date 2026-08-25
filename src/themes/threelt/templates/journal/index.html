@@ -1,0 +1,25 @@
+{% extends "threelt/public_base.html" %}
+{% comment %}
+  Original Janeway template: themes/OLH/templates/journal/index.html
+  Override reason: implement the approved 3LT public homepage while retaining
+  Janeway's current-issue, article, metrics, settings, and URL behavior.
+{% endcomment %}
+{% load i18n %}
+
+{% block title %}{{ request.journal.name }}{% endblock title %}
+
+{% block public_body %}
+  {% include "threelt/includes/journal_intro.html" %}
+
+  {% with issue=request.journal.current_issue %}
+    {% if issue %}
+      {% if articles %}
+        {% include "threelt/includes/homepage_content.html" with current_articles=articles %}
+      {% else %}
+        {% include "threelt/includes/homepage_content.html" with current_articles=issue.get_sorted_articles %}
+      {% endif %}
+    {% else %}
+      {% include "threelt/includes/homepage_content.html" with current_articles=articles %}
+    {% endif %}
+  {% endwith %}
+{% endblock public_body %}

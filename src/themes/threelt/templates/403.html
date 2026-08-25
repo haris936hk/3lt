@@ -1,0 +1,5 @@
+{# Original Janeway template: themes/OLH/templates/403.html. Approved 3LT public error presentation. #}
+{% extends "threelt/public_base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Access Denied" %} | {{ request.journal.name }}{% endblock title %}
+{% block public_body %}{% trans "Access denied" as error_heading %}{% trans "You do not have permission to view this page. If you have an account with the required access, sign in and try again." as error_description %}{% include "threelt/includes/error_content.html" with error_code="403" error_heading=error_heading error_description=error_description %}{% endblock public_body %}

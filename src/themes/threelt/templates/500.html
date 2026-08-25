@@ -1,0 +1,32 @@
+{% load static i18n %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% trans "Server Error" %} | 3LT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&amp;display=swap" rel="stylesheet">
+  <link href="{% static 'threelt/css/theme.css' %}" rel="stylesheet">
+</head>
+<body class="threelt-theme">
+  <div class="threelt-page threelt-error-fallback-page">
+    <header class="threelt-error-minimal-header"><div><span>3LT</span><small>Sokoto State University Press</small></div></header>
+    <main id="main-content" class="threelt-error-main threelt-error-main--fallback">
+      <div class="threelt-error-content">
+        <p class="threelt-error-code">500</p>
+        <h1>{% trans "Something went wrong" %}</h1>
+        <p class="threelt-error-description">{% trans "We could not complete your request because of an unexpected problem. Please try again shortly." %}</p>
+        <div class="threelt-error-actions" data-print-omit>
+          <a class="threelt-button threelt-button--primary" href="">{% trans "Try again" %}</a>
+          <a class="threelt-button threelt-button--secondary" href="{% url 'website_index' %}">{% trans "Return to homepage" %}</a>
+        </div>
+        <p class="threelt-error-text-link" data-print-omit><a href="{% url 'contact' %}">{% trans "Contact the editorial office" %}</a></p>
+      </div>
+    </main>
+    <footer class="threelt-error-minimal-footer" data-print-omit><div><span>&copy; {% now "Y" %} Sokoto State University Press</span><a href="{% url 'website_index' %}">{% trans "3LT homepage" %}</a></div></footer>
+  </div>
+</body>
+</html>

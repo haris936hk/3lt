@@ -1,0 +1,11 @@
+<section id="{{ section_id }}" class="threelt-about-section">
+  <h2>{{ section_title }}</h2>
+  <div class="threelt-about-section__body">
+    {% if show_licenses %}
+      {{ item.get_display_text|safe }}
+      {% include "elements/license_block.html" %}
+    {% elif item.get_display_text %}
+      {{ item.get_display_text|safe }}
+    {% endif %}
+  </div>
+</section>

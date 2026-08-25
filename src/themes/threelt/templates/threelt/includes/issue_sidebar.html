@@ -1,0 +1,13 @@
+{% load i18n %}
+<aside class="threelt-page-sidebar threelt-desktop-only" aria-label="{% trans 'Issue information' %}">
+  <section class="threelt-issue-cover">
+    <div class="threelt-issue-cover__image">
+      {% if issue.cover_image %}<img src="{{ issue.cover_image.url }}" alt="{% blocktrans with title=issue.display_title %}Cover of {{ title }}{% endblocktrans %}">{% else %}<span>{% trans "Issue cover unavailable" %}</span>{% endif %}
+    </div>
+    <p>{{ issue.display_title }} ({{ issue.date|date:"F Y" }})</p>
+  </section>
+  {% if not journal_settings.general.disable_journal_submission %}<section class="threelt-submission-callout"><h2>{% trans "Make a Submission" %}</h2><p>{% trans "Authors must register and read the author guidelines before submitting." %}</p><a class="threelt-button threelt-button--primary" href="{% url 'submission_start' %}">{% trans "Make a Submission" %}</a></section>{% endif %}
+  <section class="threelt-sidebar-section"><h2 class="threelt-eyebrow">{% trans "Browse" %}</h2><ul class="threelt-sidebar-flat-links"><li><a href="{% url 'website_index' %}#current-issue">{% trans "Current Issue" %}</a></li><li><a href="{% url 'journal_issues' %}">{% trans "All Issues" %}</a></li><li><a href="{% url 'search' %}">{% trans "Search by Author" %}</a></li></ul></section>
+  <section class="threelt-sidebar-section"><h2 class="threelt-eyebrow">{% trans "Information" %}</h2><div class="threelt-sidebar-links"><h3>{% trans "For Authors" %}</h3><ul><li><a href="{% url 'journal_submissions' %}">{% trans "Author Guidelines" %}</a></li><li><a href="{% url 'journal_submissions' %}">{% trans "Submission Checklist" %}</a></li><li><a href="{% url 'journal_submissions' %}">{% trans "Copyright & Licensing" %}</a></li></ul><h3>{% trans "For Readers" %}</h3><ul><li><a href="{% journal_url 'rss_articles' %}">{% trans "Notification of New Issues" %}</a></li><li><a href="{% url 'journal_submissions' %}">{% trans "Peer Review Process" %}</a></li></ul><h3>{% trans "For Librarians" %}</h3><ul><li><a href="{% journal_url 'OAI_list_records' %}">{% trans "Harvesting & OAI-PMH" %}</a></li></ul></div></section>
+  {% if journal_settings.general.switch_language %}<section class="threelt-sidebar-section threelt-language-switcher"><h2 class="threelt-eyebrow">{% trans "Language" %}</h2>{% include "threelt/includes/language_form.html" %}</section>{% endif %}
+</aside>

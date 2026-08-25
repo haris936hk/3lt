@@ -1,0 +1,111 @@
+{# Upstream: templates/admin/core/accounts/register.html. Janeway 1.8 public auth override for the approved 3LT design. #}
+{% extends "threelt/public_base.html" %}
+{% load i18n next_url orcid %}
+
+{% block title %}{% trans "Register" %} | {{ request.journal.name }}{% endblock title %}
+
+{% block page_messages %}{% endblock page_messages %}
+{% block public_header %}{% include "threelt/includes/auth_header.html" %}{% endblock public_header %}
+{% block public_footer %}{% include "threelt/includes/auth_footer.html" %}{% endblock public_footer %}
+
+{% block public_body %}
+  <main id="main-content" class="threelt-auth-main threelt-auth-main--register">
+    <div class="threelt-auth-column">
+      <h1>{% trans "Register" %}</h1>
+
+      <div class="threelt-auth-card">
+        <form class="threelt-auth-form threelt-register-form" method="post">
+          {% csrf_token %}
+          {% for hidden_field in form.hidden_fields %}{{ hidden_field }}{% endfor %}
+
+          {% if form.errors %}
+            <div class="threelt-auth-error" role="alert">
+              <p>{% trans "Please check the highlighted registration details and try again." %}</p>
+              {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+              {% for field in form %}{% for error in field.errors %}<p><strong>{{ field.label }}:</strong> {{ error }}</p>{% endfor %}{% endfor %}
+            </div>
+          {% endif %}
+
+          {% if settings.ENABLE_ORCID %}
+            <div class="threelt-register-orcid">
+              <div class="threelt-register-optional"><span>{% trans "Optional" %}</span></div>
+              {% if orcid %}
+                <p class="threelt-register-orcid__connected">{% trans "Connected ORCID iD:" %} <a href="{{ orcid }}">{{ orcid }}</a> · <a href="{% url_with_next 'core_register' %}">{% trans "Remove" %}</a></p>
+              {% else %}
+                <a class="threelt-register-orcid__button" href="{% url_with_next_and_orcid_action 'core_login_orcid' action='register' %}">
+                  <svg width="18" height="18" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><circle cx="128" cy="128" r="128" fill="#A6CE39"/><rect x="70" y="98" width="16" height="94" fill="#fff"/><circle cx="78" cy="76" r="11" fill="#fff"/><path d="M112 98h44c30 0 48 20 48 47s-19 47-48 47h-44V98zm16 15v64h26c22 0 34-14 34-32s-12-32-34-32h-26z" fill="#fff"/></svg>
+                  <span>{% trans "Connect your ORCID iD" %}</span>
+                </a>
+                <p>{% trans "Connecting your ORCID iD authenticates your identity and attaches it to anything you publish here." %}</p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <label class="threelt-auth-field" for="{{ form.email.id_for_label }}">
+            <span>{{ form.email.label }}</span>
+            {{ form.email }}
+          </label>
+
+          <div class="threelt-register-grid threelt-register-grid--name">
+            <label class="threelt-auth-field" for="{{ form.salutation.id_for_label }}">
+              <span>{{ form.salutation.label }}</span>
+              {{ form.salutation }}
+            </label>
+            <label class="threelt-auth-field" for="{{ form.first_name.id_for_label }}">
+              <span>{{ form.first_name.label }}</span>
+              {{ form.first_name }}
+            </label>
+            <label class="threelt-auth-field" for="{{ form.middle_name.id_for_label }}">
+              <span>{{ form.middle_name.label }}</span>
+              {{ form.middle_name }}
+            </label>
+            <label class="threelt-auth-field" for="{{ form.last_name.id_for_label }}">
+              <span>{{ form.last_name.label }}</span>
+              {{ form.last_name }}
+            </label>
+          </div>
+
+          <label class="threelt-auth-field" for="{{ form.password_1.id_for_label }}">
+            <span>{{ form.password_1.label }}</span>
+            {{ form.password_1 }}
+            <small class="threelt-auth-field__help">
+              {% blocktrans trimmed with password_length=request.press.password_length %}At least {{ password_length }} characters.{% endblocktrans %}
+              {% if request.press.password_upper %} {% trans "Include an uppercase letter." %}{% endif %}
+              {% if request.press.password_number %} {% trans "Include a number." %}{% endif %}
+            </small>
+          </label>
+
+          <label class="threelt-auth-field" for="{{ form.password_2.id_for_label }}">
+            <span>{{ form.password_2.label }}</span>
+            {{ form.password_2 }}
+          </label>
+
+          {% if form.register_as_reader %}
+            <fieldset class="threelt-register-roles">
+              <legend>{% trans "Register as" %}</legend>
+              <label>
+                {{ form.register_as_reader }}
+                <span>{{ form.register_as_reader.label }}<small>{{ form.register_as_reader.help_text }}</small></span>
+              </label>
+              <p>{% trans "All newly registered journal accounts can submit manuscripts as authors after activation." %}</p>
+            </fieldset>
+          {% endif %}
+
+          {{ form.captcha }}
+
+          {% if journal_settings.general.display_register_page_notice %}
+            <div class="threelt-auth-notice">{{ journal_settings.general.register_page_notice|safe }}</div>
+          {% endif %}
+
+          <button class="threelt-auth-submit" type="submit">{% trans "Register" %}</button>
+          <p class="threelt-register-legal">
+            {% trans "By registering an account you agree to our" %}
+            {% include "common/accounts/register_privacy_policy.html" %}.
+          </p>
+        </form>
+      </div>
+
+      <a class="threelt-auth-switch" href="{% url_with_next 'core_login' %}">{% trans "Already have an account?" %}&nbsp;<strong>{% trans "Log in" %}</strong></a>
+    </div>
+  </main>
+{% endblock public_body %}

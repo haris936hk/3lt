@@ -1,0 +1,8 @@
+{% load i18n %}
+
+<header class="threelt-auth-header" role="banner">
+  <div class="threelt-auth-header__inner">
+    <a class="threelt-auth-header__wordmark" href="{{ request.journal.site_url }}" aria-label="{% blocktrans with journal=request.journal.name %}{{ journal }} home{% endblocktrans %}">{{ request.journal.code|upper }}</a>
+    <span>{{ journal_settings.general.publisher_name|default:request.press.name }}</span>
+  </div>
+</header>

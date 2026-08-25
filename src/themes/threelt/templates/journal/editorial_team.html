@@ -1,0 +1,80 @@
+{% extends "threelt/public_base.html" %}
+{% comment %}
+  Original Janeway template: themes/OLH/templates/journal/editorial_team.html
+  Override reason: present Janeway's editorial groups as the approved 3LT
+  portrait-led editorial board on desktop and mobile.
+{% endcomment %}
+{% load i18n %}
+
+{% block title %}{% trans "Editorial Board" %} | {{ request.journal.name }}{% endblock title %}
+
+{% block public_body %}
+  <div class="threelt-content-shell">
+    <div class="threelt-content-grid threelt-editorial-layout">
+      <main id="main-content" class="threelt-editorial-main">
+        <header class="threelt-editorial-header">
+          <nav class="threelt-breadcrumb" aria-label="{% trans 'Breadcrumb' %}" data-print-omit>
+            <a href="{% url 'website_index' %}">{% trans "Home" %}</a>
+            <span aria-hidden="true">&nbsp;/&nbsp;</span>
+            <a href="{% url 'journal_submissions' %}">{% trans "About" %}</a>
+            <span aria-hidden="true">&nbsp;/&nbsp;</span>
+            <span aria-current="page">{% trans "Editorial Board" %}</span>
+          </nav>
+          <h1>{% trans "Editorial Board" %}</h1>
+          <p>{% blocktrans with journal_name=request.journal.name %}Editorial responsibility for {{ journal_name }} rests with the editorial team, who determine the scope of each issue, assign manuscripts for review, and take final decisions on acceptance.{% endblocktrans %}</p>
+        </header>
+
+        {% if editorial_groups %}
+          <div class="threelt-editorial-groups">
+            {% for group in editorial_groups %}
+              <section class="threelt-editorial-group{% if forloop.first %} threelt-editorial-group--featured{% endif %}" aria-labelledby="editorial-group-{{ group.pk }}">
+                {% if not journal_settings.styling.hide_editorial_group_names %}
+                  <h2 id="editorial-group-{{ group.pk }}">{{ group.name }}</h2>
+                  {% if group.description %}<div class="threelt-editorial-group__description">{{ group.description|safe }}</div>{% endif %}
+                {% endif %}
+                <div class="threelt-editorial-members">
+                  {% for member in group.members %}
+                    <article class="threelt-editorial-member{% if forloop.parentloop.first %} threelt-editorial-member--featured{% endif %}{% if not group.display_profile_images %} threelt-editorial-member--no-image{% endif %}">
+                      {% if group.display_profile_images %}
+                        <div class="threelt-editorial-member__portrait">
+                          {% include "common/elements/profile_image.html" with user=member.user classes="threelt-editorial-member__image" %}
+                        </div>
+                      {% endif %}
+                      <div class="threelt-editorial-member__content">
+                        <div class="threelt-editorial-member__identity">
+                          <div class="threelt-editorial-member__name-row">
+                            <h3>{{ member.user.full_name }}</h3>
+                            {% if member.user.orcid %}
+                              <a class="threelt-orcid-link" href="https://orcid.org/{{ member.user.orcid }}" aria-label="{% blocktrans with name=member.user.full_name %}ORCID iD for {{ name }}{% endblocktrans %}" title="ORCID iD" rel="noopener noreferrer">
+                                <svg viewBox="0 0 256 256" role="img" aria-hidden="true"><circle cx="128" cy="128" r="128" fill="#A6CE39"/><rect x="70" y="98" width="16" height="94" fill="#fff"/><circle cx="78" cy="76" r="11" fill="#fff"/><path d="M112 98h44c30 0 48 20 48 47s-19 47-48 47h-44V98zm16 15v64h26c22 0 34-14 34-32s-12-32-34-32h-26z" fill="#fff"/></svg>
+                              </a>
+                            {% endif %}
+                          </div>
+                          <p class="threelt-editorial-member__role">{{ group.name }}</p>
+                          {% if member.user.department or member.user.institution or member.user.affiliation or member.user.country %}
+                            <p class="threelt-editorial-member__affiliation">{% if member.user.department %}{{ member.user.department }}{% if member.user.institution or member.user.affiliation %}, {% endif %}{% endif %}{{ member.user.institution|default:member.user.affiliation }}{% if journal_settings.styling.display_countries_editorial_team and member.user.country %}{% if member.user.department or member.user.institution or member.user.affiliation %}, {% endif %}{{ member.user.country }}{% endif %}</p>
+                          {% endif %}
+                        </div>
+                        {% if member.statement %}<p class="threelt-editorial-member__bio">{{ member.statement|linebreaksbr }}</p>{% elif member.user.biography %}<div class="threelt-editorial-member__bio">{{ member.user.biography|safe }}</div>{% endif %}
+                        {% if member.user.enable_public_profile %}<a class="threelt-editorial-member__profile" href="{% url 'core_public_profile' member.user.uuid %}">{% trans "View profile" %}</a>{% endif %}
+                      </div>
+                    </article>
+                  {% empty %}
+                    <p class="threelt-editorial-empty">{% trans "No members are currently listed in this group." %}</p>
+                  {% endfor %}
+                </div>
+              </section>
+            {% endfor %}
+          </div>
+          <p class="threelt-editorial-review-note">{% trans "Reviewers are not listed on this page. In keeping with the journal's review policy, reviewer names may be disclosed alongside the articles they assessed." %}</p>
+        {% else %}
+          <section class="threelt-editorial-empty">
+            <h2>{% trans "Editorial board information is being updated" %}</h2>
+          </section>
+        {% endif %}
+      </main>
+
+      {% include "threelt/includes/editorial_sidebar.html" %}
+    </div>
+  </div>
+{% endblock public_body %}

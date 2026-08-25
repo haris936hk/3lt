@@ -1,0 +1,70 @@
+{% load i18n %}
+
+<aside class="threelt-home-sidebar threelt-desktop-only" aria-label="{% trans 'Journal information' %}">
+  <div class="threelt-issue-cover">
+    {% if issue and issue.cover_image %}
+      <img src="{{ issue.cover_image.url }}" alt="{% blocktrans with issue_title=issue.display_title %}Cover of {{ issue_title }}{% endblocktrans %}">
+    {% elif issue and request.journal.default_cover_image %}
+      <img src="{{ request.journal.default_cover_image.url }}" alt="{% blocktrans with issue_title=issue.display_title %}Cover of {{ issue_title }}{% endblocktrans %}">
+    {% else %}
+      <div class="threelt-issue-cover__placeholder">
+        {% if issue %}
+          <span>{% trans "issue cover not supplied" %}</span>
+        {% else %}
+          <span>{% trans "no current issue" %}</span>
+        {% endif %}
+      </div>
+    {% endif %}
+    <span class="threelt-issue-cover__caption">
+      {% if issue %}{{ issue.display_title }}{% else %}{% trans "Current issue" %}{% endif %}
+    </span>
+  </div>
+
+  {% if not journal_settings.general.disable_journal_submission %}
+    <section class="threelt-submission-callout">
+      <h2>{% trans "Make a Submission" %}</h2>
+      <p>{% trans "Authors must register and read the author guidelines before submitting." %}</p>
+      <a class="threelt-button threelt-button--primary" href="{% url 'submission_start' %}">{% trans "Make a Submission" %}</a>
+    </section>
+  {% endif %}
+
+  {% if popular_articles %}
+    <section class="threelt-most-read" aria-labelledby="threelt-most-read-title">
+      {% include "threelt/includes/most_read.html" with heading_id="threelt-most-read-title" %}
+    </section>
+  {% endif %}
+
+  <section class="threelt-sidebar-section">
+    <h2 class="threelt-eyebrow">{% trans "Information" %}</h2>
+    <div class="threelt-sidebar-links">
+      <h3>{% trans "For Authors" %}</h3>
+      <ul>
+        <li><a href="{% url 'journal_submissions' %}">{% trans "Author Guidelines" %}</a></li>
+        <li><a href="{% url 'journal_submissions' %}">{% trans "Submission Checklist" %}</a></li>
+        <li><a href="{% url 'journal_submissions' %}">{% trans "Copyright & Licensing" %}</a></li>
+      </ul>
+      <h3>{% trans "For Readers" %}</h3>
+      <ul>
+        <li><a href="{% url 'journal_issues' %}">{% trans "Browse all issues" %}</a></li>
+        <li><a href="{% url 'editorial_team' %}">{% trans "Editorial Board" %}</a></li>
+      </ul>
+      {% if navigation_items %}
+        <h3>{% trans "More" %}</h3>
+        <ul>
+          {% for item in navigation_items %}
+            {% if not item.has_sub_nav and not item.for_footer and item.url %}
+              <li><a href="{{ item.url }}"{% if item.is_external %} target="_blank" rel="noopener"{% endif %}>{{ item.link_name }}</a></li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if journal_settings.general.switch_language %}
+    <section class="threelt-sidebar-section threelt-language-switcher">
+      <h2 class="threelt-eyebrow">{% trans "Language" %}</h2>
+      {% include "threelt/includes/language_form.html" %}
+    </section>
+  {% endif %}
+</aside>

@@ -1,0 +1,54 @@
+{% extends "threelt/public_base.html" %}
+{% comment %}
+  Original Janeway template: themes/OLH/templates/journal/issue.html
+  Override reason: implement the approved 3LT issue contents header, jump list,
+  article sequence, cover sidebar, and responsive presentation.
+{% endcomment %}
+{% load i18n %}
+
+{% block title %}{{ issue.display_title }} | {{ request.journal.name }}{% endblock title %}
+
+{% block public_body %}
+  <div class="threelt-content-shell">
+    <div class="threelt-content-grid threelt-issue-layout">
+      <main id="main-content" class="threelt-issue-main">
+        <header class="threelt-issue-page-header">
+          <nav class="threelt-breadcrumb" aria-label="{% trans 'Breadcrumb' %}" data-print-omit>
+            <a href="{% url 'website_index' %}">{% trans "Home" %}</a><span aria-hidden="true">&nbsp;/&nbsp;</span>
+            <a href="{% url 'journal_issues' %}">{% trans "Archives" %}</a><span aria-hidden="true">&nbsp;/&nbsp;</span>
+            <span aria-current="page">{{ issue.display_title }}</span>
+          </nav>
+          <div class="threelt-issue-page-header__title">
+            <h1>{{ issue.display_title }}</h1>
+            <time datetime="{{ issue.date|date:'Y-m-d' }}">{{ issue.date|date:"F Y" }}</time>
+          </div>
+          <div class="threelt-issue-page-header__details">
+            <p>{% trans "Published" %} {{ issue.date|date:"j F Y" }}{% if articles.paginator.count %}<span aria-hidden="true"> &middot; </span>{{ articles.paginator.count }} {% trans "articles" %}{% endif %}{% with first_article=articles|first last_article=articles|last %}{% if first_article.first_page and last_article.last_page %}<span aria-hidden="true"> &middot; </span>pp.&nbsp;{{ first_article.first_page }}&ndash;{{ last_article.last_page }}{% endif %}{% endwith %}</p>
+            <div class="threelt-action-group threelt-action-group--issue">
+              {% if issue.galley %}<a class="threelt-action threelt-action--primary" href="{% url 'journal_issue_download_galley' issue.pk issue.galley.pk %}">{% trans "Full Issue (PDF)" %}</a>{% endif %}
+            </div>
+          </div>
+        </header>
+
+        {% if articles %}
+          <div class="threelt-article-list threelt-issue-article-list">
+            {% for article in articles %}{% include "threelt/includes/article_list_item.html" with article=article item_number=forloop.counter item_id=article.pk hide_meta=True %}{% endfor %}
+          </div>
+
+          {% if articles.paginator.num_pages > 1 %}
+            <nav class="threelt-pagination" aria-label="{% trans 'Issue article pages' %}">
+              {% if articles.has_previous %}<a href="?page={{ articles.previous_page_number }}">&larr; {% trans "Previous" %}</a>{% endif %}
+              <span>{% blocktrans with current=articles.number total=articles.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}</span>
+              {% if articles.has_next %}<a href="?page={{ articles.next_page_number }}">{% trans "Next" %} &rarr;</a>{% endif %}
+            </nav>
+          {% endif %}
+        {% else %}
+          <section class="threelt-issue-empty"><h2>{% trans "No articles in this issue" %}</h2></section>
+        {% endif %}
+
+        <div class="threelt-issue-archives-link"><a class="threelt-action threelt-action--primary" href="{% url 'journal_issues' %}">{% trans "All issues in the Archives" %}</a></div>
+      </main>
+      {% include "threelt/includes/issue_sidebar.html" %}
+    </div>
+  </div>
+{% endblock public_body %}

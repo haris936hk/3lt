@@ -1,0 +1,75 @@
+{% extends "threelt/public_base.html" %}
+{% comment %}
+  Original Janeway template: themes/OLH/templates/journal/issues.html
+  Override reason: replace OLH's cover-card issue grid with the approved 3LT
+  year-grouped archive list while preserving Janeway issue objects and URLs.
+{% endcomment %}
+{% load i18n %}
+
+{% block title %}{% trans "Archives" %} | {{ request.journal.name }}{% endblock title %}
+
+{% block public_body %}
+  {% with ordered_issues=issues|dictsortreversed:"date" %}
+    <div class="threelt-content-shell">
+      <div class="threelt-content-grid threelt-archive-layout">
+        <main id="main-content" class="threelt-archive-main">
+          <header class="threelt-archive-header">
+            <nav class="threelt-breadcrumb" aria-label="{% trans 'Breadcrumb' %}" data-print-omit>
+              <a href="{% url 'website_index' %}">{% trans "Home" %}</a>
+              <span aria-hidden="true">&nbsp;/&nbsp;</span>
+              <span aria-current="page">{% trans "Archives" %}</span>
+            </nav>
+
+            <div class="threelt-archive-title-row">
+              <h1>{% trans "Archives" %}</h1>
+              {% if ordered_issues %}
+                {% with newest_issue=ordered_issues|first oldest_issue=ordered_issues|last %}
+                  <span class="threelt-archive-range">
+                    {% trans "Vol." %}&nbsp;{{ oldest_issue.volume }}<span class="threelt-archive-range__year"> ({{ oldest_issue.date|date:"Y" }})</span>{% if oldest_issue.pk != newest_issue.pk %}<span aria-hidden="true">&nbsp;&ndash;&nbsp;</span>{% trans "Vol." %}&nbsp;{{ newest_issue.volume }}<span class="threelt-archive-range__year"> ({{ newest_issue.date|date:"Y" }})</span>{% endif %}
+                  </span>
+                {% endwith %}
+              {% endif %}
+            </div>
+
+            <p class="threelt-archive-summary threelt-desktop-only">
+              {% blocktrans with journal_name=request.journal.name %}Browse every published issue of {{ journal_name }}. Select an issue to view its complete table of contents.{% endblocktrans %}
+            </p>
+            <p class="threelt-archive-summary threelt-mobile-only">
+              {% blocktrans with journal_name=request.journal.name %}Browse all published issues of {{ journal_name }}.{% endblocktrans %}
+            </p>
+          </header>
+
+          {% if ordered_issues %}
+            {% regroup ordered_issues by date.year as issue_years %}
+            <div class="threelt-archive-years">
+              {% for year in issue_years %}
+                <section class="threelt-archive-year" aria-labelledby="threelt-archive-year-{{ year.grouper }}">
+                  <h2 id="threelt-archive-year-{{ year.grouper }}">{{ year.grouper }}</h2>
+                  <ul class="threelt-archive-issue-list">
+                    {% for issue in year.list %}
+                      <li>
+                        <a href="{% url 'journal_issue' issue.pk %}">
+                          <span class="threelt-archive-issue-list__title">
+                            {% if request.journal.display_issue_volume %}{% trans "Vol." %}&nbsp;{{ issue.volume }}{% endif %}{% if request.journal.display_issue_number and issue.issue and issue.issue != "0" %}{% if request.journal.display_issue_volume %}, {% endif %}{% trans "No." %}&nbsp;{{ issue.issue }}{% endif %}{% if not request.journal.display_issue_volume and not request.journal.display_issue_number %}{{ issue.display_title }}{% endif %}
+                          </span>
+                          <time datetime="{{ issue.date|date:'Y-m-d' }}">{{ issue.date|date:"F Y" }}</time>
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </section>
+              {% endfor %}
+            </div>
+          {% else %}
+            <section class="threelt-archive-empty" aria-labelledby="threelt-archive-empty-title">
+              <h2 id="threelt-archive-empty-title">{% trans "No published issues" %}</h2>
+              <p>{% trans "Published issues will appear here." %}</p>
+            </section>
+          {% endif %}
+        </main>
+
+        {% include "threelt/includes/archive_sidebar.html" %}
+      </div>
+    </div>
+  {% endwith %}
+{% endblock public_body %}

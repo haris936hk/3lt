@@ -1,0 +1,22 @@
+{% load i18n %}
+{% if journal_settings.general.google_analytics_code %}
+  <div
+    class="threelt-consent"
+    role="region"
+    aria-labelledby="threelt-consent-title"
+    data-analytics-consent
+    data-analytics-id="{{ journal_settings.general.google_analytics_code|escape }}"
+    data-analytics-version="{% if journal_settings.general.use_ga_four %}4{% else %}universal{% endif %}"
+    hidden
+  >
+    <div class="threelt-consent__content">
+      <h2 id="threelt-consent-title">{% trans "Analytics preferences" %}</h2>
+      <p>{% trans "We use optional analytics to understand how the journal is used. Analytics will not load unless you accept." %}</p>
+      <a href="{% url 'cms_page' 'privacy' %}">{% trans "Read the journal’s privacy information" %}</a>
+    </div>
+    <div class="threelt-consent__actions">
+      <button class="threelt-consent__button threelt-consent__button--secondary" type="button" data-analytics-reject>{% trans "Reject optional analytics" %}</button>
+      <button class="threelt-consent__button threelt-consent__button--primary" type="button" data-analytics-accept>{% trans "Accept analytics" %}</button>
+    </div>
+  </div>
+{% endif %}

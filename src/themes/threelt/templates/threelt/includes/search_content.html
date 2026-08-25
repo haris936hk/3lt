@@ -1,0 +1,52 @@
+{% load i18n %}
+<div class="threelt-content-shell">
+  <div class="threelt-content-grid threelt-search-layout">
+    <main id="main-content" class="threelt-search-main">
+      <header class="threelt-search-header">
+        <nav class="threelt-breadcrumb" aria-label="{% trans 'Breadcrumb' %}" data-print-omit><a href="{% url 'website_index' %}">{% trans "Home" %}</a><span aria-hidden="true">&nbsp;/&nbsp;</span><span aria-current="page">{% trans "Search" %}</span></nav>
+        <h1>{% trans "Search" %}</h1>
+      </header>
+
+      {% if keyword %}
+        <div class="threelt-search-keyword-notice">{% trans "You are currently browsing by keyword" %}: <strong>{{ keyword }}</strong>. <a href="{% url 'search' %}">{% trans "Start a new search" %}</a>.</div>
+      {% else %}
+        <form class="threelt-search-form" method="get" action="{% url 'search' %}" data-search-form data-print-omit>
+          <div class="threelt-search-form__query">
+            <label class="threelt-visually-hidden" for="{{ form.article_search.id_for_label }}">{% trans "Search articles" %}</label>
+            {{ form.article_search }}
+            <button class="threelt-button threelt-button--primary" type="submit">{% trans "Search" %}</button>
+          </div>
+          {{ form.article_search.errors }}
+          <button class="threelt-search-filters__toggle threelt-mobile-only" type="button" aria-expanded="false" aria-controls="threelt-search-filters" data-search-filters-toggle><span>{% trans "Filter & Sort" %}</span><span aria-hidden="true" data-search-filters-indicator>+</span></button>
+          <div id="threelt-search-filters" class="threelt-search-filters" data-search-filters>
+            <fieldset class="threelt-search-filter-fields">
+              <legend>{% trans "Search within" %}</legend>
+              {% if form.title %}<label>{{ form.title }} <span>{{ form.title.label }}</span></label>{% endif %}
+              {% if form.abstract %}<label>{{ form.abstract }} <span>{{ form.abstract.label }}</span></label>{% endif %}
+              {% if form.authors %}<label>{{ form.authors }} <span>{{ form.authors.label }}</span></label>{% endif %}
+              {% if form.keywords %}<label>{{ form.keywords }} <span>{{ form.keywords.label }}</span></label>{% endif %}
+              {% if form.full_text %}<label>{{ form.full_text }} <span>{{ form.full_text.label }}</span></label>{% endif %}
+              {% if form.orcid %}<label>{{ form.orcid }} <span>{{ form.orcid.label }}</span></label>{% endif %}
+            </fieldset>
+            <label class="threelt-search-sort" for="{{ form.sort.id_for_label }}"><span>{{ form.sort.label }}</span>{{ form.sort }}</label>
+            <div class="threelt-search-filter-actions"><button type="submit">{% trans "Apply" %}</button><a href="{% url 'search' %}">{% trans "Clear filters" %}</a></div>
+          </div>
+        </form>
+      {% endif %}
+
+      {% if article_search or keyword %}
+        <section class="threelt-search-results" aria-labelledby="threelt-search-results-title">
+          <header class="threelt-search-results__summary"><h2 id="threelt-search-results-title">{{ articles|length }} {% if articles|length == 1 %}{% trans "result" %}{% else %}{% trans "results" %}{% endif %} {% trans "for" %} &ldquo;<strong>{{ article_search|default:keyword }}</strong>&rdquo;</h2></header>
+          {% if articles %}
+            <div class="threelt-article-list threelt-search-result-list">{% for article in articles %}{% include "threelt/includes/article_list_item.html" with article=article hide_dates=True %}{% endfor %}</div>
+          {% else %}
+            <div class="threelt-search-empty"><h2>{% blocktrans with query=article_search|default:keyword %}No results found for “{{ query }}”{% endblocktrans %}</h2><p>{% trans "Try broadening your search or checking your spelling." %}</p><ul><li>{% trans "Use fewer or more general terms." %}</li><li>{% trans "Remove search filters that may be excluding matches." %}</li><li>{% trans "Browse the Archives by issue instead." %}</li></ul><a class="threelt-action threelt-action--primary" href="{% url 'journal_issues' %}">{% trans "Browse the Archives" %}</a></div>
+          {% endif %}
+        </section>
+      {% else %}
+        <section class="threelt-search-start"><h2>{% trans "Search the journal" %}</h2><p>{% trans "Enter a title, keyword, author name, or other search term." %}</p></section>
+      {% endif %}
+    </main>
+    {% include "threelt/includes/search_sidebar.html" %}
+  </div>
+</div>
