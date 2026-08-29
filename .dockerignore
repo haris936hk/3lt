@@ -1,5 +1,10 @@
+.git
+data/
+logs/
+backups/
+__pycache__/
+*.pyc
 db
-logs/*
 *.tar.gz
 src/files/articles
 src/files/journals
@@ -8,4 +13,3 @@ src/files/press
 src/files/temp
 src/files/xsl
 src/plugins/*
-

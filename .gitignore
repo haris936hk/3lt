@@ -149,3 +149,8 @@ src/utils/management/commands/test_command.py
 /src/static/admin/hypothesis/**
 jenkins/test-results
 .env.production
+
+# 3LT production runtime data (never commit)
+data/
+logs/
+backups/
